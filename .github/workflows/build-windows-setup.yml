@@ -1,0 +1,57 @@
+name: Build Nova Python Studio Setup for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up full Python runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: "x64"
+
+      - name: Install build tools and runtime packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller
+
+      - name: Build Nova Python Studio
+        run: |
+          pyinstaller --noconfirm --clean --onedir --windowed --name NovaPythonStudio main.py
+
+      - name: Bundle full Python runtime
+        shell: pwsh
+        run: |
+          $runtime = "dist\NovaPythonStudio\runtime"
+          New-Item -ItemType Directory -Force $runtime | Out-Null
+          Copy-Item "$env:pythonLocation\*" $runtime -Recurse -Force
+          if (!(Test-Path "$runtime\python.exe")) { throw "Bundled python.exe is missing" }
+          & "$runtime\python.exe" -m pip install --upgrade pip pyinstaller
+          if ($LASTEXITCODE -ne 0) { throw "Could not install PyInstaller into bundled Python" }
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Create Windows installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+
+      - name: Upload installer EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaPythonStudio-Setup-Windows-x64
+          path: Output/NovaPythonStudio_Setup.exe
+          if-no-files-found: error
