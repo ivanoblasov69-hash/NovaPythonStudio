@@ -1,16 +1,22 @@
-NOVA PYTHON STUDIO — проект установщика Windows
+# Nova Python Studio
 
-GitHub Actions автоматически собирает установщик:
-Output/NovaPythonStudio_Setup.exe
+Проект Windows-установщика Nova Python Studio.
 
-В комплект входят графический редактор, встроенный Python runtime и PyInstaller для сборки .py в .exe.
+## Возможности
+- Редактор Python с открытием и сохранением файлов через Проводник Windows.
+- Запуск .py-файлов во встроенной среде Python.
+- Сборка самостоятельных .exe через PyInstaller.
+- Установщик Windows с ярлыками и деинсталляцией.
 
-Как получить установщик:
-1. Открой вкладку Actions в этом репозитории.
-2. Выбери workflow «Build Nova Python Studio Setup for Windows».
-3. Нажми Run workflow (или дождись сборки после загрузки файлов).
-4. После успешного завершения открой запуск workflow.
-5. В разделе Artifacts скачай NovaPythonStudio-Setup-Windows-x64.
-6. Распакуй архив artifact — внутри будет NovaPythonStudio_Setup.exe.
+## Получение установщика
+1. Открой вкладку **Actions** этого репозитория.
+2. Выбери **Build Nova Python Studio Setup for Windows**.
+3. Нажми **Run workflow** и подтверди запуск.
+4. Дождись зелёной отметки успешной сборки.
+5. Внизу страницы запуска скачай artifact **NovaPythonStudio-Setup-Windows-x64**.
+6. Распакуй архив и запусти **NovaPythonStudio_Setup.exe**.
 
-Примечание: это проект исходного кода. Сам установщик появится только после успешной сборки GitHub Actions на Windows.
+Сборка выполняется на Windows GitHub Actions. В установщик включается полная среда Python x64, чтобы приложение могло запускать скрипты и использовать PyInstaller без отдельной установки Python на компьютере пользователя.
+
+## Примечание
+Это ранняя версия. Проекты, использующие сторонние Python-библиотеки, могут потребовать установки этих библиотек во встроенную среду runtime перед сборкой EXE.
